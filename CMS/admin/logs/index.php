@@ -1,8 +1,0 @@
-<?php
-declare(strict_types=1);
-require_once __DIR__.'/../../includes/auth.php';
-requireRole(['super_admin','campus_admin']);
-$rows=campusDb()->query('SELECT l.*,u.name user_name FROM activity_logs l LEFT JOIN users u ON u.id=l.user_id ORDER BY l.created_at DESC LIMIT 300')->fetchAll();
-$pageTitle='Activity Logs';require __DIR__.'/../../includes/header.php';require __DIR__.'/../../includes/sidebar.php';
-?>
-<main class="workspace"><header class="topbar"><button class="icon-btn menu-toggle"><i class="fa-solid fa-bars"></i></button><div class="page-heading"><p>Security & auditing</p><h1>Activity Logs</h1></div></header><section class="module-content"><div class="panel table-panel-full"><div class="panel-header" style="padding:18px"><div><p>Audit trail</p><h2>Recent administrative activity</h2></div></div><?php if($rows):?><div class="table-scroll" style="padding:0 18px 18px"><table><thead><tr><th>Time</th><th>User</th><th>Module</th><th>Action</th><th>Reference</th><th>IP</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=date('d M Y H:i',strtotime($r['created_at']))?></td><td><strong><?=htmlspecialchars($r['user_name']?:'System')?></strong></td><td><span class="status-pill"><?=htmlspecialchars($r['module'])?></span></td><td><?=htmlspecialchars($r['action'])?></td><td><?=htmlspecialchars($r['record_reference']?:'-')?></td><td><?=htmlspecialchars($r['ip_address']?:'-')?></td></tr><?php endforeach;?></tbody></table></div><?php else:?><div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><strong>No activity records</strong></div><?php endif;?></div></section></main><?php require __DIR__.'/../../includes/footer.php';?>
